@@ -10,6 +10,8 @@ import jakarta.inject.Inject;
 
 import no.nav.folketrygdloven.kalkulator.input.HåndterBeregningsgrunnlagInput;
 import no.nav.folketrygdloven.kalkulus.domene.beregning.MapStegTilTilstand;
+import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.FordelingsgrunnlagMapper;
+import no.nav.folketrygdloven.kalkulus.domene.tjeneste.fordeling.FordelingsgrunnlagRepository;
 import no.nav.folketrygdloven.kalkulus.kodeverk.AvklaringsbehovDefinisjon;
 import no.nav.folketrygdloven.kalkulus.kodeverk.BeregningsgrunnlagTilstand;
 import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.KalkulatorTilEntitetMapper;
@@ -22,6 +24,7 @@ import no.nav.vedtak.exception.TekniskException;
 @ApplicationScoped
 public class HåndtererApplikasjonTjeneste {
     private BeregningsgrunnlagRepository beregningsgrunnlagRepository;
+    private FordelingsgrunnlagRepository fordelingsgrunnlagRepository;
     private AvklaringsbehovTjeneste avklaringsbehovTjeneste;
 
     public HåndtererApplikasjonTjeneste() {
@@ -30,8 +33,10 @@ public class HåndtererApplikasjonTjeneste {
 
     @Inject
     public HåndtererApplikasjonTjeneste(BeregningsgrunnlagRepository beregningsgrunnlagRepository,
+                                        FordelingsgrunnlagRepository fordelingsgrunnlagRepository,
                                         AvklaringsbehovTjeneste avklaringsbehovTjeneste) {
         this.beregningsgrunnlagRepository = beregningsgrunnlagRepository;
+        this.fordelingsgrunnlagRepository = fordelingsgrunnlagRepository;
         this.avklaringsbehovTjeneste = avklaringsbehovTjeneste;
     }
 
@@ -75,7 +80,12 @@ public class HåndtererApplikasjonTjeneste {
         BeregningHåndterer<HåndterBeregningDto> beregningHåndterer = finnBeregningHåndterer(håndterBeregningDto.getClass(), avklaringsbehovDefinisjon.getKode());
         HåndteringResultat resultat = beregningHåndterer.håndter(håndterBeregningDto, hånteringInput);
         var beregningsgrunnlagGrunnlagBuilder = KalkulatorTilEntitetMapper.mapGrunnlag(resultat.getNyttGrunnlag());
-        beregningsgrunnlagRepository.lagre(hånteringInput.getKoblingId(), beregningsgrunnlagGrunnlagBuilder, tilstand);
+        var koblingId = hånteringInput.getKoblingId();
+        resultat.getFordelingGrunnlag().ifPresent(fg -> {
+            var nyttFordelingGrunnlag = FordelingsgrunnlagMapper.map(fg);
+            fordelingsgrunnlagRepository.lagre(koblingId, nyttFordelingGrunnlag);
+        });
+        beregningsgrunnlagRepository.lagre(koblingId, beregningsgrunnlagGrunnlagBuilder, tilstand);
         return resultat;
     }
 
