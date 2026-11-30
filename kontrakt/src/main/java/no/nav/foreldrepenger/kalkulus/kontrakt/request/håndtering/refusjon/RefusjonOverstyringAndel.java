@@ -1,6 +1,7 @@
 package no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.refusjon;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -27,11 +28,9 @@ public record RefusjonOverstyringAndel(@Valid @NotNull
 
 
     public record RefusjonOverstyringPeriode(@NotNull
-                                             @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "'${validatedValue}' matcher ikke tillatt pattern '{regexp}'")
-                                             String fom,
+                                             LocalDate fom,
                                              @NotNull
-                                             @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "'${validatedValue}' matcher ikke tillatt pattern '{regexp}'")
-                                             String tom,
+                                             LocalDate tom,
                                              @Valid @NotNull
                                              @DecimalMin(value = "0.00", message = "verdien ${validatedValue} må være >= {value}")
                                              @DecimalMax(value = "178956970.00", message = "verdien ${validatedValue} må være <= {value}")
