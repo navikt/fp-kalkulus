@@ -134,7 +134,7 @@ public class UtledEndring {
 
     private static boolean harLikeRefusjonsperioder(List<RefusjonOverstyringPeriode> nyePerioder, List<Refusjonsperiode> forrigePerioder) {
         var nye = nyePerioder.stream()
-            .map(p -> new SammenlignbarPeriode(LocalDate.parse(p.fom()), LocalDate.parse(p.tom()), Beløp.fra(p.refusjonPrMnd()), p.utfallÅrsak()))
+            .map(p -> new SammenlignbarPeriode(p.fom(), p.tom(), Beløp.fra(p.refusjonPrMnd()), p.utfallÅrsak()))
             .sorted(Comparator.comparing(SammenlignbarPeriode::fom))
             .toList();
         var forrige = forrigePerioder.stream()
