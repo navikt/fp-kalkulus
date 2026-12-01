@@ -10,6 +10,8 @@ import no.nav.folketrygdloven.kalkulator.input.BeregningsgrunnlagInput;
 import no.nav.folketrygdloven.kalkulator.input.HåndterBeregningsgrunnlagInput;
 import no.nav.folketrygdloven.kalkulus.domene.entiteter.beregningsgrunnlag.BeregningsgrunnlagGrunnlagEntitet;
 import no.nav.folketrygdloven.kalkulus.domene.entiteter.kobling.KoblingEntitet;
+import no.nav.folketrygdloven.kalkulus.domene.mapFraEntitet.FordelingsgrunnlagMapperTilFtberegning;
+import no.nav.folketrygdloven.kalkulus.domene.tjeneste.fordeling.FordelingsgrunnlagRepository;
 import no.nav.folketrygdloven.kalkulus.kodeverk.BeregningsgrunnlagTilstand;
 import no.nav.folketrygdloven.kalkulus.domene.mapFraEntitet.BehandlingslagerTilKalkulusMapper;
 import no.nav.folketrygdloven.kalkulus.domene.mappers.MapFraKalkulator;
@@ -21,6 +23,7 @@ import no.nav.foreldrepenger.kalkulus.kontrakt.request.input.KalkulatorInputDto;
 public class HåndteringInputTjeneste {
 
     private BeregningsgrunnlagRepository beregningsgrunnlagRepository;
+    private FordelingsgrunnlagRepository fordelingsgrunnlagRepository;
     private KoblingRepository koblingRepository;
 
     public HåndteringInputTjeneste() {
@@ -28,8 +31,11 @@ public class HåndteringInputTjeneste {
     }
 
     @Inject
-    public HåndteringInputTjeneste(BeregningsgrunnlagRepository beregningsgrunnlagRepository, KoblingRepository koblingRepository) {
+    public HåndteringInputTjeneste(BeregningsgrunnlagRepository beregningsgrunnlagRepository,
+                                   FordelingsgrunnlagRepository fordelingsgrunnlagRepository,
+                                   KoblingRepository koblingRepository) {
         this.beregningsgrunnlagRepository = beregningsgrunnlagRepository;
+        this.fordelingsgrunnlagRepository = fordelingsgrunnlagRepository;
         this.koblingRepository = koblingRepository;
     }
 
@@ -51,7 +57,10 @@ public class HåndteringInputTjeneste {
                                                                                 Optional<BeregningsgrunnlagGrunnlagEntitet> grunnlagFraHåndteringTilstand) {
         BeregningsgrunnlagInput beregningsgrunnlagInput = MapFraKalkulator.mapFraKalkulatorInputTilBeregningsgrunnlagInput(kobling, input,
             Optional.of(aktivGrunnlagEntitet));
-        return new HåndterBeregningsgrunnlagInput(beregningsgrunnlagInput, tilstand).medForrigeGrunnlagFraHåndtering(
+        var fordelingGrunnlag = fordelingsgrunnlagRepository.hentAktivtGrunnlag(kobling.getId())
+            .map(FordelingsgrunnlagMapperTilFtberegning::mapGrunnlag)
+            .orElse(null);
+        return new HåndterBeregningsgrunnlagInput(beregningsgrunnlagInput.medFordelingGrunnlag(fordelingGrunnlag), tilstand).medForrigeGrunnlagFraHåndtering(
             grunnlagFraHåndteringTilstand.map(BehandlingslagerTilKalkulusMapper::mapGrunnlag).orElse(null));
     }
 

@@ -10,7 +10,7 @@ import jakarta.inject.Inject;
 
 import no.nav.folketrygdloven.kalkulator.input.HåndterBeregningsgrunnlagInput;
 import no.nav.folketrygdloven.kalkulus.domene.beregning.MapStegTilTilstand;
-import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.FordelingsgrunnlagMapper;
+import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.FordelingsgrunnlagMapperTilEntitet;
 import no.nav.folketrygdloven.kalkulus.domene.tjeneste.fordeling.FordelingsgrunnlagRepository;
 import no.nav.folketrygdloven.kalkulus.kodeverk.AvklaringsbehovDefinisjon;
 import no.nav.folketrygdloven.kalkulus.kodeverk.BeregningsgrunnlagTilstand;
@@ -82,7 +82,7 @@ public class HåndtererApplikasjonTjeneste {
         var beregningsgrunnlagGrunnlagBuilder = KalkulatorTilEntitetMapper.mapGrunnlag(resultat.getNyttGrunnlag());
         var koblingId = hånteringInput.getKoblingId();
         resultat.getFordelingGrunnlag().ifPresent(fg -> {
-            var nyttFordelingGrunnlag = FordelingsgrunnlagMapper.map(fg);
+            var nyttFordelingGrunnlag = FordelingsgrunnlagMapperTilEntitet.map(fg);
             fordelingsgrunnlagRepository.lagre(koblingId, nyttFordelingGrunnlag);
         });
         beregningsgrunnlagRepository.lagre(koblingId, beregningsgrunnlagGrunnlagBuilder, tilstand);
