@@ -5,6 +5,10 @@ import java.util.List;
 import no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.DagpengeAndelLagtTilBesteberegningDto;
 import no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.OverstyrBeregningsgrunnlagDto;
 import no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.OverstyrRefusjonDto;
+import no.nav.folketrygdloven.kalkulator.modell.typer.Arbeidsgiver;
+import no.nav.folketrygdloven.kalkulator.modell.typer.InternArbeidsforholdRefDto;
+import no.nav.folketrygdloven.kalkulus.typer.AktørId;
+import no.nav.folketrygdloven.kalkulus.typer.OrgNummer;
 import no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.avklaraktiviteter.AvklarteAktiviteterDto;
 import no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.avklaraktiviteter.BeregningsaktivitetLagreDto;
 import no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.fakta.ArbeidstakerandelUtenIMMottarYtelseDto;
@@ -101,9 +105,12 @@ public class OppdatererDtoMapper {
     }
 
     private static no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.RefusjonOverstyringAndel mapRefusjonOverstyringAndel(RefusjonOverstyringAndel andel) {
+        var arbeidsgiver = OrgNummer.erGyldigOrgnr(andel.arbeidsgiverIdent())
+            ? Arbeidsgiver.virksomhet(andel.arbeidsgiverIdent())
+            : Arbeidsgiver.person(new AktørId(andel.arbeidsgiverIdent()));
         return new no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.RefusjonOverstyringAndel(
-            andel.arbeidsgiverIdent(),
-            andel.arbeidsforholdId(),
+            arbeidsgiver,
+            InternArbeidsforholdRefDto.ref(andel.arbeidsforholdId()),
             andel.kilde(),
             andel.refusjonsperioder().stream()
                 .map(periode -> new no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.RefusjonOverstyringAndel.RefusjonOverstyringPeriode(
