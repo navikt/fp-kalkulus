@@ -34,7 +34,7 @@ import no.nav.folketrygdloven.kalkulus.domene.entiteter.sporing.RegelSporingGrun
 import no.nav.folketrygdloven.kalkulus.domene.entiteter.sporing.RegelsporingRepository;
 import no.nav.folketrygdloven.kalkulus.domene.kopiering.SpolFramoverTjeneste;
 import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.KalkulatorTilEntitetMapper;
-import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.FordelingsgrunnlagMapper;
+import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.FordelingsgrunnlagMapperTilEntitet;
 import no.nav.folketrygdloven.kalkulus.domene.tjeneste.avklaringsbehov.AvklaringsbehovTjeneste;
 import no.nav.folketrygdloven.kalkulus.domene.tjeneste.beregningsgrunnlag.BeregningsgrunnlagRepository;
 import no.nav.folketrygdloven.kalkulus.domene.tjeneste.fordeling.FordelingsgrunnlagRepository;
@@ -244,7 +244,7 @@ public class BeregningStegTjeneste {
         // Lagring av grunnlag fra steg
         repository.lagre(input.getKoblingId(), mapGrunnlag(resultat.getBeregningsgrunnlagGrunnlag()), input.getStegTilstand());
         resultat.getFordelingGrunnlag()
-            .map(FordelingsgrunnlagMapper::map)
+            .map(FordelingsgrunnlagMapperTilEntitet::map)
             .ifPresent(builder -> fordelingsgrunnlagRepository.lagre(input.getKoblingId(), builder));
         lagreRegelsporing(input.getKoblingReferanse().getKoblingId(), resultat.getRegelSporingAggregat(), input.getStegTilstand());
         // Kopiering av data og spoling fram til neste tilstand
