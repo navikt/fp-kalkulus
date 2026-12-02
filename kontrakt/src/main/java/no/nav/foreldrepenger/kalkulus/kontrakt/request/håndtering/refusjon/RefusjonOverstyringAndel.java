@@ -23,7 +23,7 @@ public record RefusjonOverstyringAndel(@Valid @NotNull
                                        String arbeidsforholdId,
                                        @Valid @NotNull
                                        RefusjonKilde kilde,
-                                       @Valid @NotNull @Size(min = 1, max = 200)
+                                       @NotNull @Size(min = 1, max = 200)
                                        List<@Valid RefusjonOverstyringPeriode> refusjonsperioder) {
 
 
