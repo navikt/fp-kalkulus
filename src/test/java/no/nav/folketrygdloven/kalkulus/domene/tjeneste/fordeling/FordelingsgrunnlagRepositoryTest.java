@@ -22,7 +22,7 @@ import no.nav.folketrygdloven.kalkulus.domene.entiteter.del_entiteter.KoblingRef
 import no.nav.folketrygdloven.kalkulus.domene.entiteter.del_entiteter.Saksnummer;
 import no.nav.folketrygdloven.kalkulus.domene.entiteter.fordeling.FordelingGrunnlagEntitet;
 import no.nav.folketrygdloven.kalkulus.domene.entiteter.kobling.KoblingEntitet;
-import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.FordelingsgrunnlagMapper;
+import no.nav.folketrygdloven.kalkulus.domene.mapTilEntitet.FordelingsgrunnlagMapperTilEntitet;
 import no.nav.folketrygdloven.kalkulus.felles.JournalpostId;
 import no.nav.folketrygdloven.kalkulus.kodeverk.FagsakYtelseType;
 import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonKilde;
@@ -43,7 +43,7 @@ class FordelingsgrunnlagRepositoryTest extends EntityManagerAwareTest {
     @Test
     void skal_lagre_og_hente_mappet_grunnlag_med_andeler_og_perioder() {
         var koblingId = lagKobling();
-        var lagret = repository.lagre(koblingId, FordelingsgrunnlagMapper.map(lagGrunnlag(20000)));
+        var lagret = repository.lagre(koblingId, FordelingsgrunnlagMapperTilEntitet.map(lagGrunnlag(20000)));
         getEntityManager().clear();
 
         var hentet = repository.hentAktivtGrunnlag(koblingId).orElseThrow();
@@ -59,8 +59,8 @@ class FordelingsgrunnlagRepositoryTest extends EntityManagerAwareTest {
     @Test
     void skal_deaktivere_tidligere_grunnlag_og_beholde_historiske_krav() {
         var koblingId = lagKobling();
-        var gammelt = repository.lagre(koblingId, FordelingsgrunnlagMapper.map(lagGrunnlag(20000)));
-        var nytt = repository.lagre(koblingId, FordelingsgrunnlagMapper.map(lagGrunnlag(15000)));
+        var gammelt = repository.lagre(koblingId, FordelingsgrunnlagMapperTilEntitet.map(lagGrunnlag(20000)));
+        var nytt = repository.lagre(koblingId, FordelingsgrunnlagMapperTilEntitet.map(lagGrunnlag(15000)));
         getEntityManager().clear();
 
         var hentetGammelt = getEntityManager().find(FordelingGrunnlagEntitet.class, gammelt.getId());
@@ -78,8 +78,8 @@ class FordelingsgrunnlagRepositoryTest extends EntityManagerAwareTest {
         var koblingId = lagKobling();
         var annenKoblingId = lagKobling();
         assertThat(repository.hentAktivtGrunnlag(koblingId)).isEmpty();
-        repository.lagre(koblingId, FordelingsgrunnlagMapper.map(lagGrunnlag(20000)));
-        var annetGrunnlag = repository.lagre(annenKoblingId, FordelingsgrunnlagMapper.map(lagGrunnlag(10000)));
+        repository.lagre(koblingId, FordelingsgrunnlagMapperTilEntitet.map(lagGrunnlag(20000)));
+        var annetGrunnlag = repository.lagre(annenKoblingId, FordelingsgrunnlagMapperTilEntitet.map(lagGrunnlag(10000)));
 
         repository.lagre(koblingId, FordelingGrunnlagEntitet.builder());
         getEntityManager().clear();

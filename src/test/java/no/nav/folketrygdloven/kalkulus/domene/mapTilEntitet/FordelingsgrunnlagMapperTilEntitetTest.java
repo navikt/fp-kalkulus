@@ -23,7 +23,7 @@ import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfall;
 import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfallÅrsak;
 import no.nav.folketrygdloven.kalkulus.typer.AktørId;
 
-class FordelingsgrunnlagMapperTest {
+class FordelingsgrunnlagMapperTilEntitetTest {
 
     @ParameterizedTest
     @EnumSource(RefusjonUtfall.class)
@@ -37,7 +37,7 @@ class FordelingsgrunnlagMapperTest {
         var andel = new Refusjonsandel(Arbeidsgiver.virksomhet("999999999"), ref, RefusjonKilde.INNTEKTSMELDING,
             new JournalpostId("123456789"), List.of(periode));
 
-        var entitet = FordelingsgrunnlagMapper.map(new FordelingGrunnlag(List.of(andel))).build(42L);
+        var entitet = FordelingsgrunnlagMapperTilEntitet.map(new FordelingGrunnlag(List.of(andel))).build(42L);
 
         assertThat(entitet.getKoblingId()).isEqualTo(42L);
         assertThat(entitet.getRefusjonsandeler()).hasSize(1);
@@ -62,7 +62,7 @@ class FordelingsgrunnlagMapperTest {
         var andel = new Refusjonsandel(Arbeidsgiver.person(new AktørId("9999999999999")), null,
             RefusjonKilde.SAKSBEHANDLER, null, List.of(periode));
 
-        var entitet = FordelingsgrunnlagMapper.map(new FordelingGrunnlag(List.of(andel))).build(42L);
+        var entitet = FordelingsgrunnlagMapperTilEntitet.map(new FordelingGrunnlag(List.of(andel))).build(42L);
 
         var mappetAndel = entitet.getRefusjonsandeler().getFirst();
         assertThat(mappetAndel.getArbeidsgiver().getAktørId().getId()).isEqualTo("9999999999999");
@@ -78,7 +78,7 @@ class FordelingsgrunnlagMapperTest {
 
     @Test
     void skal_mappe_tomt_fordelingsgrunnlag() {
-        var entitet = FordelingsgrunnlagMapper.map(new FordelingGrunnlag(List.of())).build(42L);
+        var entitet = FordelingsgrunnlagMapperTilEntitet.map(new FordelingGrunnlag(List.of())).build(42L);
 
         assertThat(entitet.getRefusjonsandeler()).isEmpty();
     }
