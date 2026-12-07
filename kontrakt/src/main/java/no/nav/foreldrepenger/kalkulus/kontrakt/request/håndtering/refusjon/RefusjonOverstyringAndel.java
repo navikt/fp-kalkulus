@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonKilde;
+import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfall;
 import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfallÅrsak;
 
 public record RefusjonOverstyringAndel(@Valid @NotNull
@@ -36,6 +37,9 @@ public record RefusjonOverstyringAndel(@Valid @NotNull
                                              @DecimalMax(value = "178956970.00", message = "verdien ${validatedValue} må være <= {value}")
                                              @Digits(integer = 9, fraction = 2)
                                              BigDecimal refusjonPrMnd,
+                                             @NotNull
+                                             @Valid
+                                             RefusjonUtfall refusjonUtfall,
                                              @Valid
                                              RefusjonUtfallÅrsak utfallÅrsak) {
     }
