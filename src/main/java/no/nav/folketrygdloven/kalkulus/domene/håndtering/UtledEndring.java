@@ -12,6 +12,7 @@ import no.nav.folketrygdloven.kalkulator.modell.beregningsgrunnlag.Beregningsgru
 import no.nav.folketrygdloven.kalkulator.modell.beregningsgrunnlag.BeregningsgrunnlagPeriodeDto;
 import no.nav.folketrygdloven.kalkulator.modell.iay.InntektArbeidYtelseGrunnlagDto;
 import no.nav.folketrygdloven.kalkulator.modell.refusjon.FordelingGrunnlag;
+import no.nav.folketrygdloven.kalkulator.modell.refusjon.Refusjonsandel;
 import no.nav.folketrygdloven.kalkulator.modell.refusjon.Refusjonsperiode;
 import no.nav.folketrygdloven.kalkulator.modell.typer.Beløp;
 import no.nav.folketrygdloven.kalkulus.domene.håndtering.faktaberegning.UtledFaktaOmBeregningVurderinger;
@@ -63,13 +64,11 @@ public class UtledEndring {
         return endringBuilder.build();
     }
 
-    public Endringer utled(FordelingGrunnlag forrigeGrunnlag, HåndterBeregningDto dto) {
+    public Endringer utled(FordelingGrunnlag forrigeGrunnlag, OverstyrRefusjonHåndteringDto dto) {
         var endringBuilder = Endringer.ny();
         mapOverstyrtRefusjonEndringDto(forrigeGrunnlag, dto).ifPresent(endringBuilder::medOverstyrtRefusjonEndringDto);
         return endringBuilder.build();
     }
-
-
 
     private static Optional<VarigEndretEllerNyoppstartetNæringEndring> mapVarigEndretNæringEndring(Optional<BeregningsgrunnlagGrunnlagDto> forrigeGrunnlag, HåndterBeregningDto dto,
                                                                                                    BeregningsgrunnlagDto beregningsgrunnlagDto, InntektArbeidYtelseGrunnlagDto iayGrunnlag) {
@@ -98,7 +97,7 @@ public class UtledEndring {
         if (dto instanceof OverstyrRefusjonHåndteringDto overstyrRefusjonHåndteringDto) {
            var endredeAndeler = overstyrRefusjonHåndteringDto.getOverstyrteAndeler().stream()
                 .filter(o -> o.kilde().equals(RefusjonKilde.SAKSBEHANDLER))
-                .filter(o -> erRefusjonsAndelEndret(o, forrigeGrunnlag))
+                .filter(o -> erRefusjonsandelEndret(o, forrigeGrunnlag))
                .map(o -> new RefusjonOverstyrtAndelEndringDto(o.arbeidsgiverIdent(), o.arbeidsforholdId(),
                    mapPerioder(o.refusjonsperioder())))
                .toList();
@@ -120,16 +119,19 @@ public class UtledEndring {
                 .toList();
     }
 
-    private static boolean erRefusjonsAndelEndret(RefusjonOverstyringAndel o, FordelingGrunnlag forrigeGrunnlag) {
-        // Matcher også på kilde: samme arbeidsforhold kan ha både en INNTEKTSMELDING- og en SAKSBEHANDLER-andel
-        var refusjonsAndelForrigeGrunnlag = forrigeGrunnlag.refusjonsandeler().stream()
-            .filter(refusjonsandel -> refusjonsandel.kilde() == o.kilde())
-            .filter(refusjonsandel -> refusjonsandel.arbeidsgiver().getIdentifikator().equals(o.arbeidsgiverIdent()))
-            .filter(refusjonsandel -> Objects.equals(refusjonsandel.arbeidsforholdRef().getReferanse(), o.arbeidsforholdId()))
+    private static boolean erRefusjonsandelEndret(RefusjonOverstyringAndel refusjonOverstyringAndel, FordelingGrunnlag forrigeGrunnlag) {
+        var refusjonsandelForrigeGrunnlag = forrigeGrunnlag.refusjonsandeler().stream()
+            .filter(refusjonsandel -> matcherRefusjonsandel(refusjonsandel, refusjonOverstyringAndel))
             .findFirst();
-        return refusjonsAndelForrigeGrunnlag
-            .map(forrigeAndel -> !harLikeRefusjonsperioder(o.refusjonsperioder(), forrigeAndel.refusjonsperioder()))
+        return refusjonsandelForrigeGrunnlag
+            .map(forrigeAndel -> !harLikeRefusjonsperioder(refusjonOverstyringAndel.refusjonsperioder(), forrigeAndel.refusjonsperioder()))
             .orElse(true);
+    }
+
+    private static boolean matcherRefusjonsandel(Refusjonsandel refusjonsandel, RefusjonOverstyringAndel refusjonOverstyringAndel) {
+        return refusjonsandel.kilde() == refusjonOverstyringAndel.kilde()
+            && refusjonsandel.arbeidsgiver().getIdentifikator().equals(refusjonOverstyringAndel.arbeidsgiverIdent())
+            && Objects.equals(refusjonsandel.arbeidsforholdRef().getReferanse(), refusjonOverstyringAndel.arbeidsforholdId());
     }
 
     private static boolean harLikeRefusjonsperioder(List<RefusjonOverstyringPeriode> nyePerioder, List<Refusjonsperiode> forrigePerioder) {
