@@ -41,6 +41,6 @@ public record RefusjonOverstyringAndel(@Valid @NotNull
                                              @Valid
                                              RefusjonUtfall refusjonUtfall,
                                              @Valid
-                                             RefusjonUtfallÅrsak utfallÅrsak) {
+                                             RefusjonUtfallÅrsak overstyringÅrsak) {
     }
 }
