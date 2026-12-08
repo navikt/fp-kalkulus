@@ -28,10 +28,10 @@ class OppdatererDtoMapperTest {
     void skal_mappe_refusjonsoverstyrte_andeler_og_perioder() {
         var dto = new OverstyrRefusjonHåndteringDto(List.of(
             new RefusjonOverstyringAndel(ORGNR, ARBEIDSFORHOLD_ID, RefusjonKilde.SAKSBEHANDLER, List.of(
-                new RefusjonOverstyringPeriode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), new BigDecimal("12500.50"), RefusjonUtfall.INNVILGET, null),
-                new RefusjonOverstyringPeriode(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), new BigDecimal("10000.00"), null, null))),
+                new RefusjonOverstyringPeriode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), new BigDecimal("12500.50"), RefusjonUtfall.INNVILGET, RefusjonUtfallÅrsak.IKKE_INNENFOR_FRIST),
+                new RefusjonOverstyringPeriode(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), new BigDecimal("10000.00"), RefusjonUtfall.INNVILGET, RefusjonUtfallÅrsak.IKKE_INNENFOR_FRIST))),
             new RefusjonOverstyringAndel(AKTØR_ID, null, RefusjonKilde.INNTEKTSMELDING, List.of(
-                new RefusjonOverstyringPeriode(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), new BigDecimal("9500.25"), RefusjonUtfall.INNVILGET, null)))));
+                new RefusjonOverstyringPeriode(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), new BigDecimal("9500.25"), RefusjonUtfall.INNVILGET, RefusjonUtfallÅrsak.IKKE_INNENFOR_FRIST)))));
 
         var resultat = OppdatererDtoMapper.mapOverstyrRefusjonDto(dto);
 
@@ -42,9 +42,9 @@ class OppdatererDtoMapperTest {
                 RefusjonKilde.SAKSBEHANDLER,
                 List.of(
                     new no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.RefusjonOverstyringAndel.RefusjonOverstyringPeriode(
-                        LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), new BigDecimal("12500.50"), RefusjonUtfall.INNVILGET, RefusjonUtfallÅrsak.UTMELDT),
+                        LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), new BigDecimal("12500.50"), RefusjonUtfall.INNVILGET, RefusjonUtfallÅrsak.IKKE_INNENFOR_FRIST),
                     new no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.RefusjonOverstyringAndel.RefusjonOverstyringPeriode(
-                        LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), new BigDecimal("10000.00"), RefusjonUtfall.INNVILGET, null))),
+                        LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), new BigDecimal("10000.00"), RefusjonUtfall.INNVILGET, RefusjonUtfallÅrsak.IKKE_INNENFOR_FRIST))),
             new no.nav.folketrygdloven.kalkulator.avklaringsbehov.dto.RefusjonOverstyringAndel(
                 Arbeidsgiver.person(new AktørId(AKTØR_ID)),
                 InternArbeidsforholdRefDto.nullRef(),
