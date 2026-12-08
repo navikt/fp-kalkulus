@@ -69,7 +69,6 @@ public class MapFraKalkulator {
             mapYtelsespesifiktGrunnlag(kobling.getYtelseType(), input, beregningsgrunnlagGrunnlagEntitet));
 
         utenGrunnbeløp.leggTilKonfigverdi(INNTEKT_RAPPORTERING_FRIST_DATO, 5);
-        utenGrunnbeløp.leggTilToggle("aap.praksisendring", erAAPPraksisendringAktiv());
         //Todo Denne må bruke erIkkeProd() når front end er klar
         var refusjonTogglePå = Environment.current().isDev();
         utenGrunnbeløp.leggTilToggle("refusjonsfrist.flytting", false);
@@ -126,17 +125,5 @@ public class MapFraKalkulator {
 
     private static Intervall mapPeriode(Periode periode) {
         return Intervall.fraOgMedTilOgMed(periode.getFom(), periode.getTom());
-    }
-
-    private static boolean erAAPPraksisendringAktiv() {
-        if (Environment.current().isProd()) {
-            return !LocalDate.now().isBefore(LocalDate.of(2025, 9, 1));
-        } else {
-            return true;
-        }
-    }
-
-    private static boolean erIkkeProd() {
-        return !Environment.current().isProd();
     }
 }
