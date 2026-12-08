@@ -126,16 +126,4 @@ public class MapFraKalkulator {
     private static Intervall mapPeriode(Periode periode) {
         return Intervall.fraOgMedTilOgMed(periode.getFom(), periode.getTom());
     }
-
-    private static boolean erAAPPraksisendringAktiv() {
-        if (Environment.current().isProd()) {
-            return !LocalDate.now().isBefore(LocalDate.of(2025, 9, 1));
-        } else {
-            return true;
-        }
-    }
-
-    private static boolean erIkkeProd() {
-        return !Environment.current().isProd();
-    }
 }
