@@ -1,6 +1,7 @@
 package no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.refusjon;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonKilde;
+import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfall;
 import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfallÅrsak;
 
 public record RefusjonOverstyringAndel(@Valid @NotNull
@@ -22,22 +24,23 @@ public record RefusjonOverstyringAndel(@Valid @NotNull
                                        String arbeidsforholdId,
                                        @Valid @NotNull
                                        RefusjonKilde kilde,
-                                       @Valid @NotNull @Size(min = 1, max = 200)
+                                       @NotNull @Size(min = 1, max = 200)
                                        List<@Valid RefusjonOverstyringPeriode> refusjonsperioder) {
 
 
     public record RefusjonOverstyringPeriode(@NotNull
-                                             @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "'${validatedValue}' matcher ikke tillatt pattern '{regexp}'")
-                                             String fom,
+                                             LocalDate fom,
                                              @NotNull
-                                             @Pattern(regexp = "^\\d{4}-\\d{2}-\\d{2}$", message = "'${validatedValue}' matcher ikke tillatt pattern '{regexp}'")
-                                             String tom,
+                                             LocalDate tom,
                                              @Valid @NotNull
                                              @DecimalMin(value = "0.00", message = "verdien ${validatedValue} må være >= {value}")
                                              @DecimalMax(value = "178956970.00", message = "verdien ${validatedValue} må være <= {value}")
                                              @Digits(integer = 9, fraction = 2)
                                              BigDecimal refusjonPrMnd,
+                                             @NotNull
                                              @Valid
-                                             RefusjonUtfallÅrsak utfallÅrsak) {
+                                             RefusjonUtfall refusjonUtfall,
+                                             @Valid
+                                             RefusjonUtfallÅrsak overstyringÅrsak) {
     }
 }

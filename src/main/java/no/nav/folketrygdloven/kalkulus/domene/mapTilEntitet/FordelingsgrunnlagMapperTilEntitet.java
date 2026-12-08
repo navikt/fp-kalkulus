@@ -10,14 +10,14 @@ import no.nav.folketrygdloven.kalkulus.domene.entiteter.fordeling.Refusjonsandel
 import no.nav.folketrygdloven.kalkulus.domene.entiteter.fordeling.RefusjonsperiodeEntitet;
 import no.nav.folketrygdloven.kalkulus.domene.felles.jpa.IntervallEntitet;
 
-public final class FordelingsgrunnlagMapper {
+public final class FordelingsgrunnlagMapperTilEntitet {
 
-    private FordelingsgrunnlagMapper() {
+    private FordelingsgrunnlagMapperTilEntitet() {
     }
 
     public static FordelingGrunnlagEntitet.Builder map(FordelingGrunnlag grunnlag) {
         var builder = FordelingGrunnlagEntitet.builder();
-        grunnlag.refusjonsandeler().stream().map(FordelingsgrunnlagMapper::mapAndel).forEach(builder::leggTilRefusjonsandel);
+        grunnlag.refusjonsandeler().stream().map(FordelingsgrunnlagMapperTilEntitet::mapAndel).forEach(builder::leggTilRefusjonsandel);
         return builder;
     }
 
@@ -27,7 +27,7 @@ public final class FordelingsgrunnlagMapper {
             .medArbeidsforholdRef(KalkulatorTilIAYMapper.mapArbeidsforholdRef(andel.arbeidsforholdRef()))
             .medKilde(andel.kilde())
             .medJournalpostId(andel.journalpostId() == null ? null : andel.journalpostId().getId());
-        andel.refusjonsperioder().stream().map(FordelingsgrunnlagMapper::mapPeriode).forEach(builder::leggTilRefusjonsperiode);
+        andel.refusjonsperioder().stream().map(FordelingsgrunnlagMapperTilEntitet::mapPeriode).forEach(builder::leggTilRefusjonsperiode);
         return builder.build();
     }
 
