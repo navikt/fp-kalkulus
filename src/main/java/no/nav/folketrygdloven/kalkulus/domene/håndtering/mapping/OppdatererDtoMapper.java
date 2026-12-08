@@ -117,7 +117,8 @@ public class OppdatererDtoMapper {
                     periode.fom(),
                     periode.tom(),
                     periode.refusjonPrMnd(),
-                    periode.utfallÅrsak()))
+                    periode.refusjonUtfall(),
+                    periode.overstyringÅrsak()))
                 .toList());
     }
 

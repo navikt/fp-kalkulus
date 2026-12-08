@@ -10,13 +10,13 @@ import org.junit.jupiter.api.Test;
 
 import no.nav.folketrygdloven.kalkulator.modell.typer.Arbeidsgiver;
 import no.nav.folketrygdloven.kalkulator.modell.typer.InternArbeidsforholdRefDto;
+import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonKilde;
+import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfall;
+import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfallÅrsak;
 import no.nav.folketrygdloven.kalkulus.typer.AktørId;
 import no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.overstyring.OverstyrRefusjonHåndteringDto;
 import no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.refusjon.RefusjonOverstyringAndel;
 import no.nav.foreldrepenger.kalkulus.kontrakt.request.håndtering.refusjon.RefusjonOverstyringAndel.RefusjonOverstyringPeriode;
-import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonKilde;
-import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfall;
-import no.nav.folketrygdloven.kalkulus.kodeverk.RefusjonUtfallÅrsak;
 
 class OppdatererDtoMapperTest {
 
@@ -28,10 +28,10 @@ class OppdatererDtoMapperTest {
     void skal_mappe_refusjonsoverstyrte_andeler_og_perioder() {
         var dto = new OverstyrRefusjonHåndteringDto(List.of(
             new RefusjonOverstyringAndel(ORGNR, ARBEIDSFORHOLD_ID, RefusjonKilde.SAKSBEHANDLER, List.of(
-                new RefusjonOverstyringPeriode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), new BigDecimal("12500.50"), RefusjonUtfallÅrsak.UTMELDT),
-                new RefusjonOverstyringPeriode(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), new BigDecimal("10000.00"), null))),
+                new RefusjonOverstyringPeriode(LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 31), new BigDecimal("12500.50"), RefusjonUtfall.INNVILGET, null),
+                new RefusjonOverstyringPeriode(LocalDate.of(2026, 2, 1), LocalDate.of(2026, 2, 28), new BigDecimal("10000.00"), null, null))),
             new RefusjonOverstyringAndel(AKTØR_ID, null, RefusjonKilde.INNTEKTSMELDING, List.of(
-                new RefusjonOverstyringPeriode(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), new BigDecimal("9500.25"), RefusjonUtfallÅrsak.IKKE_INNENFOR_FRIST)))));
+                new RefusjonOverstyringPeriode(LocalDate.of(2026, 3, 1), LocalDate.of(2026, 3, 31), new BigDecimal("9500.25"), RefusjonUtfall.INNVILGET, null)))));
 
         var resultat = OppdatererDtoMapper.mapOverstyrRefusjonDto(dto);
 
