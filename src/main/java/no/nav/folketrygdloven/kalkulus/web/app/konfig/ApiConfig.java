@@ -9,6 +9,7 @@ import jakarta.ws.rs.core.Application;
 
 import no.nav.folketrygdloven.kalkulus.domene.rest.HentKalkulusRestTjeneste;
 import no.nav.folketrygdloven.kalkulus.domene.rest.OperereKalkulusRestTjeneste;
+import no.nav.folketrygdloven.kalkulus.domene.rest.SimulerRefusjonRestTjeneste;
 import no.nav.vedtak.server.rest.AuthenticationFilter;
 import no.nav.vedtak.server.rest.FpRestJacksonFeature;
 
@@ -24,6 +25,7 @@ public class ApiConfig extends Application {
         //kalkulus rest
         classes.add(OperereKalkulusRestTjeneste.class);
         classes.add(HentKalkulusRestTjeneste.class);
+        classes.add(SimulerRefusjonRestTjeneste.class);
 
         classes.add(AuthenticationFilter.class);
 
