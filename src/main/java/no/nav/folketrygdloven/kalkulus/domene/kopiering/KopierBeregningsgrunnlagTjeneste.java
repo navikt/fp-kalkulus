@@ -30,6 +30,7 @@ import no.nav.folketrygdloven.kalkulus.domene.tjeneste.avklaringsbehov.Avklaring
 import no.nav.folketrygdloven.kalkulus.domene.tjeneste.beregningsgrunnlag.BeregningsgrunnlagRepository;
 import no.nav.folketrygdloven.kalkulus.domene.tjeneste.fordeling.FordelingsgrunnlagRepository;
 import no.nav.foreldrepenger.kalkulus.kontrakt.request.input.foreldrepenger.ForeldrepengerGrunnlag;
+import no.nav.foreldrepenger.konfig.Environment;
 import no.nav.vedtak.exception.TekniskException;
 
 @ApplicationScoped
@@ -139,7 +140,7 @@ public class KopierBeregningsgrunnlagTjeneste {
             .orElseThrow(() -> new TekniskException("FT-47037",
                 String.format("Prøver å kopiere fra en referanse som ikke finnes. Kobling med referanse kobling %s finnes ikke.",
                     originalReferanse)));
-        if (!kobling.getErAvsluttet()) {
+        if (!Environment.current().isLocal() && !kobling.getErAvsluttet()) {
             throw new TekniskException("FT-47038",
                 String.format("Prøver å kopiere fra en referanse som ikke er avsluttet. Kobling med referanse kobling %s.", originalReferanse));
         }
